@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>新版式阅读</title>
+  <link rel="stylesheet" href="viewer.css">
+</head>
+<body>
+  <header class="viewer-toolbar">
+    <div class="toolbar-left">
+      <button id="backButton" type="button">← 返回原页面</button>
+      <div><strong id="pageTitle">新版式阅读</strong><span id="pageMeta">本地安全渲染</span></div>
+    </div>
+    <div class="toolbar-actions">
+      <label>版式 <select id="themeSelect"></select></label>
+      <button id="editButton" type="button">高级编辑 / AI 润色</button>
+      <button class="export-button" id="exportButton" type="button">导出 HTML</button>
+    </div>
+  </header>
+  <main class="viewer-stage">
+    <iframe id="viewerFrame" title="新版式页面预览" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer"></iframe>
+    <div class="viewer-error" id="viewerError" hidden><strong>无法恢复这次页面渲染</strong><span>请返回原页面后重新点击插件。</span></div>
+  </main>
+  <script type="module" src="src/viewer.js"></script>
+</body>
+</html>

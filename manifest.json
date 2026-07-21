@@ -1,0 +1,33 @@
+{
+  "manifest_version": 3,
+  "name": "NoteReader · AI HTML Preview",
+  "version": "0.7.5",
+  "description": "一键把 AI 回答或当前网页正文渲染成可切换版式的精美 HTML。",
+  "minimum_chrome_version": "116",
+  "permissions": [
+    "sidePanel",
+    "storage",
+    "activeTab",
+    "scripting"
+  ],
+  "optional_host_permissions": [
+    "https://api.deepseek.com/*",
+    "https://ark.cn-beijing.volces.com/*",
+    "http://localhost/*",
+    "http://127.0.0.1/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "选择版式并渲染当前页面",
+    "default_popup": "popup.html"
+  },
+  "side_panel": {
+    "default_path": "studio.html"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'; base-uri 'none'; connect-src https://api.deepseek.com https://ark.cn-beijing.volces.com http://localhost:* http://127.0.0.1:*;"
+  }
+}

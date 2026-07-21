@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>选择阅读版式</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main class="popup-shell">
+    <header class="popup-header">
+      <div class="brand-mark" aria-hidden="true">NW</div>
+      <div><strong>页面换装</strong><span id="siteLabel">识别当前页面中…</span></div>
+    </header>
+
+    <section class="control-card">
+      <label for="captureMode">渲染内容</label>
+      <select id="captureMode">
+        <option value="smart">智能选择：完整对话（推荐）</option>
+        <option value="conversation">完整对话（所有问题与回答）</option>
+        <option value="answer">最后一条 AI 回答</option>
+        <option value="page">当前网页主正文</option>
+      </select>
+      <p id="modeHint">AI 对话页提取全部问答，普通网页提取主正文。</p>
+    </section>
+
+    <section class="template-section" aria-labelledby="templateTitle">
+      <div class="section-heading"><strong id="templateTitle">选择版式</strong><span>可在阅读页继续切换</span></div>
+      <div class="template-grid" id="templateGrid"></div>
+    </section>
+
+    <button class="render-button" id="renderButton" type="button"><span>渲染当前页面</span><b>→</b></button>
+    <p class="status" id="statusMessage" role="status">只在点击后读取当前页，不会调用 AI 模型。</p>
+
+    <footer>
+      <button id="workspaceButton" type="button">打开高级工作台</button>
+      <button id="settingsButton" type="button">AI 设置</button>
+    </footer>
+  </main>
+  <script type="module" src="src/popup.js"></script>
+</body>
+</html>

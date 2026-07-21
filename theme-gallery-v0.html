@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NoteReader · 新版式 v0</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #eceeea; color: #17231f; font: 14px/1.5 'Segoe UI', 'PingFang SC', sans-serif; }
+    .canvas { min-height: 100vh; padding: 18px; }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; max-width: 1480px; margin: 0 auto 14px; padding: 12px; border: 1px solid #d5dbd5; border-radius: 14px; background: rgba(255,255,255,.9); box-shadow: 0 12px 36px rgba(23,35,31,.08); }
+    .toolbar strong { margin-right: auto; font-size: 15px; }
+    .toolbar span { color: #65726c; font-size: 12px; }
+    select, button { min-height: 38px; padding: 0 12px; border: 1px solid #ccd4ce; border-radius: 9px; background: #fff; color: inherit; font: inherit; }
+    button { cursor: pointer; }
+    button[aria-pressed="true"] { border-color: #173c31; background: #173c31; color: #fff; }
+    .stage { width: min(1480px, 100%); margin: auto; padding: 10px; border: 1px solid #cfd6d0; border-radius: 18px; background: #dfe3df; overflow: auto; }
+    .viewport { width: 100%; min-width: 320px; height: calc(100vh - 112px); margin: auto; border: 0; border-radius: 10px; background: #fff; box-shadow: 0 18px 56px rgba(20,32,27,.16); transition: width 220ms ease; }
+    .viewport.is-mobile { width: 390px; }
+    @media (max-width: 640px) { .canvas { padding: 8px; } .toolbar span { display: none; } .viewport { height: calc(100vh - 96px); } }
+  </style>
+</head>
+<body>
+  <main class="canvas">
+    <div class="toolbar">
+      <strong>新版式 v0 · 使用真实渲染器</strong>
+      <span>使用真实渲染器对照报刊、知识库与沉浸剧场版式</span>
+      <label>版式 <select id="themePicker"></select></label>
+      <button id="desktopButton" type="button" aria-pressed="true">桌面</button>
+      <button id="mobileButton" type="button" aria-pressed="false">移动</button>
+    </div>
+    <div class="stage"><iframe class="viewport" id="previewFrame" title="新版式 v0 预览"></iframe></div>
+  </main>
+  <script type="module">
+    import { THEMES, renderArticle } from "./src/templates.js";
+
+    const v0Themes = ["editorial-news", "notion-pre-ai", "active-theory"];
+    const sampleDocument = {
+      title: "让复杂笔记成为可阅读的网页",
+      kicker: "NOTEWEAVE / V0",
+      subtitle: "同一份原始内容，通过结构、比例、留白和媒体处理形成完全不同的阅读气质。",
+      heroBullets: ["保留原文核心内容", "公式、表格与图片完整渲染", "单文件 HTML 安全导出"],
+      heroSourceRefs: [],
+      heroMediaRef: null,
+      sections: [
+        {
+          id: "overview", kicker: "01", title: "结构决定阅读顺序", layout: "cards",
+          content: "正文仍然来自同一份笔记；v0 只改变视觉层级，不补写事实。",
+          items: [
+            { title: "信息层级", content: "标题、摘要、正文和边注拥有明确层级。", sourceRefs: [] },
+            { title: "媒体版式", content: "图片画廊和说明文字跟随上下文排列。", sourceRefs: [] },
+            { title: "阅读安全", content: "链接、公式与静态 HTML 继续使用原有安全策略。", sourceRefs: [] }
+          ], sourceRefs: [], mediaRefs: []
+        },
+        {
+          id: "quote", kicker: "02", title: "重点不是装饰，而是秩序", layout: "quote",
+          content: "> 好版式让读者更快看到原文真正重要的部分。",
+          items: [], sourceRefs: [], mediaRefs: []
+        },
+        {
+          id: "media", kicker: "03", title: "图片与正文共同构成叙事", layout: "split",
+          content: "### 图片区域\n\n[IMAGE 16:9]\n\n这里将在正式版本中使用原文图片，并保留图片标题、说明和来源链接。",
+          items: [], sourceRefs: [], mediaRefs: []
+        }
+      ],
+      media: [],
+      footerNote: "NoteReader 新版式 v0 · 仅用于设计方向确认"
+    };
+
+    const picker = document.getElementById("themePicker");
+    const frame = document.getElementById("previewFrame");
+    const desktopButton = document.getElementById("desktopButton");
+    const mobileButton = document.getElementById("mobileButton");
+    picker.replaceChildren(...v0Themes.map((value) => {
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = THEMES[value].label;
+      return option;
+    }));
+    const render = () => { frame.srcdoc = renderArticle(sampleDocument, { theme: picker.value, allowRemoteMedia: false }); };
+    const setMobile = (mobile) => {
+      frame.classList.toggle("is-mobile", mobile);
+      desktopButton.setAttribute("aria-pressed", String(!mobile));
+      mobileButton.setAttribute("aria-pressed", String(mobile));
+    };
+    picker.addEventListener("change", render);
+    desktopButton.addEventListener("click", () => setMobile(false));
+    mobileButton.addEventListener("click", () => setMobile(true));
+    picker.value = "editorial-news";
+    render();
+  </script>
+</body>
+</html>

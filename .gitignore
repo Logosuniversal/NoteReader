@@ -1,0 +1,40 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+*.crt
+*.cer
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.secrets.*
+/data.json
+/credentials.json
+
+# Dependencies, builds, tests, and packaged extensions
+node_modules/
+dist/
+build/
+coverage/
+*.crx
+*.zip
+*.tgz
+/assets/notion-covers/cover-*
+
+# Local agent, editor, and operating-system state
+.agents/
+.codex/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.log
+*.tmp
+*.bak
+*.swp
+*~

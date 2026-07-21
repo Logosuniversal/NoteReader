@@ -1,0 +1,11 @@
+{
+  "name": "notereader-chrome-extension",
+  "version": "0.7.5",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:notion-covers": "node scripts/build-notion-covers.mjs",
+    "test": "node --test",
+    "check": "node --check background.js && node --check src/app.js && node --check src/ai.js && node --check src/document.js && node --check src/markdown.js && node --check src/notion-covers.generated.js && node --check src/page-capture.js && node --check src/popup.js && node --check src/storage.js && node --check src/theme-config.js && node --check src/templates.js && node --check src/viewer.js"
+  }
+}

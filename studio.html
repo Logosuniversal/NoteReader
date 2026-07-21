@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>NoteReader · AI HTML Preview</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-compact-tab="source">
+  <header class="app-header">
+    <div class="brand" aria-label="NoteReader">
+      <div class="brand-mark" aria-hidden="true"><span>N</span><span>W</span></div>
+      <div class="brand-copy"><strong>NoteReader</strong><span>AI HTML PREVIEW</span></div>
+    </div>
+    <div class="document-identity">
+      <span class="document-dot" aria-hidden="true"></span>
+      <div><strong id="documentTitle">未命名页面</strong><span id="fileBadge">Markdown</span></div>
+    </div>
+    <nav class="header-actions" aria-label="工作台操作">
+      <button class="quiet-button" id="newButton" type="button" title="新建空白页面"><span class="button-icon">＋</span><span class="button-label">新建</span></button>
+      <button class="quiet-button" id="importButton" type="button" title="导入 Markdown、TXT、HTML 或图片"><span class="button-icon">↥</span><span class="button-label">导入</span></button>
+      <button class="quiet-button" id="fullScreenButton" type="button" title="在新标签页打开完整工作台"><span class="button-icon">↗</span><span class="button-label">全屏</span></button>
+      <button class="icon-button" id="settingsButton" type="button" title="AI 服务设置" aria-label="AI 服务设置">⚙</button>
+    </nav>
+    <input id="fileInput" type="file" accept=".md,.markdown,.txt,.html,.htm,image/png,image/jpeg,image/webp,image/gif" multiple hidden>
+  </header>
+
+  <div class="compact-tabs" role="tablist" aria-label="移动工作台">
+    <button class="compact-tab is-active" id="compactSourceTab" type="button" role="tab" aria-selected="true">编辑与生成</button>
+    <button class="compact-tab" id="compactPreviewTab" type="button" role="tab" aria-selected="false">实时预览</button>
+  </div>
+
+  <main class="workspace">
+    <section class="pane source-pane" aria-label="内容编辑器">
+      <header class="pane-header editor-header">
+        <div class="editor-tabs" role="tablist" aria-label="编辑器视图">
+          <button class="editor-tab is-active" data-editor-tab="source" type="button" role="tab" aria-selected="true">原文</button>
+          <button class="editor-tab" data-editor-tab="html" type="button" role="tab" aria-selected="false">生成 HTML</button>
+        </div>
+        <button class="mini-button" id="copyHtmlButton" type="button">复制 HTML</button>
+      </header>
+
+      <div class="source-controls">
+        <label class="select-control">
+          <span>结构偏好</span>
+          <select id="structureSelect">
+            <option value="auto">自动判断</option>
+            <option value="article">网页文章</option>
+            <option value="guide">步骤教程</option>
+            <option value="landing">落地页 / 卡片</option>
+          </select>
+        </label>
+        <div class="source-stats"><span id="charCount">0 字</span><span id="mediaCount">0 媒体</span></div>
+      </div>
+
+      <div class="editor-area" data-active-editor="source">
+        <textarea id="sourceInput" class="content-editor source-editor" aria-label="原始笔记" spellcheck="true" placeholder="粘贴 Markdown / TXT，或导入 HTML 笔记……"></textarea>
+        <textarea id="htmlOutput" class="content-editor html-editor" aria-label="生成的 HTML" spellcheck="false" readonly></textarea>
+        <div class="drop-hint" id="dropHint" aria-hidden="true"><strong>松开即可导入</strong><span>支持 md · txt · html · png · jpg · webp</span></div>
+      </div>
+
+      <div class="generation-panel">
+        <div class="generation-actions">
+          <button class="secondary-action" id="localRenderButton" type="button"><span class="action-glyph">⌁</span><span><strong>快速排版</strong><small>仅在本地转换，不发送内容</small></span></button>
+          <button class="primary-action" id="aiRenderButton" type="button"><span class="action-glyph">✦</span><span><strong>AI 润色并预览</strong><small>发送给 <span id="providerActionLabel">DeepSeek</span></small></span><span class="action-arrow">→</span></button>
+        </div>
+        <p class="privacy-line"><span aria-hidden="true">◇</span> 在支持的 AI 对话页点击扩展图标，可直接导入最后一条回答；只有点击 AI 按钮才会把原文发送给模型。</p>
+
+        <div class="continue-box">
+          <div class="continue-label"><span>继续修改</span><small>Ctrl / ⌘ + Enter</small></div>
+          <div class="continue-compose">
+            <textarea id="instructionInput" rows="2" placeholder="例如：保留全部内容，把第二节改成 3 张卡片，语气更克制……"></textarea>
+            <button id="continueButton" type="button" aria-label="提交修改要求" title="提交修改要求">↑</button>
+          </div>
+        </div>
+
+        <div class="revision-row">
+          <label for="revisionSelect">页面版本</label>
+          <select id="revisionSelect" aria-label="选择页面版本"><option value="">当前实时版本</option></select>
+          <span class="coverage-chip" id="coverageChip">本地转换</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="pane preview-pane" aria-label="HTML 实时预览">
+      <header class="pane-header preview-header">
+        <div class="preview-title"><span class="live-dot" aria-hidden="true"></span><strong>实时预览</strong><span id="previewState">本地安全渲染</span></div>
+        <div class="preview-tools">
+          <div class="device-switcher" role="group" aria-label="预览设备宽度">
+            <button class="device-button is-active" data-device="desktop" type="button" aria-pressed="true" title="桌面预览">▭</button>
+            <button class="device-button" data-device="tablet" type="button" aria-pressed="false" title="平板预览">▯</button>
+            <button class="device-button" data-device="mobile" type="button" aria-pressed="false" title="手机预览">▯</button>
+          </div>
+          <label class="theme-control"><span>模板</span><select id="themeSelect"></select></label>
+          <label class="toggle-control" title="允许预览和导出的 HTML 加载 HTTPS 外链图片与视频">
+            <input id="remoteMediaToggle" type="checkbox"><span aria-hidden="true"></span><em>外链媒体</em>
+          </label>
+          <button class="export-button" id="exportButton" type="button">导出 HTML</button>
+        </div>
+      </header>
+      <div class="preview-stage" id="previewStage" data-device="desktop">
+        <div class="browser-chrome" aria-hidden="true"><span></span><span></span><span></span><div>noteweave-preview.local</div></div>
+        <iframe id="previewFrame" title="生成的 HTML 安全预览" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer"></iframe>
+      </div>
+      <footer class="status-bar">
+        <div class="status-message" id="statusMessage" data-tone="neutral"><span></span><strong>准备就绪</strong></div>
+        <div class="status-meta"><span id="saveState">草稿已保存</span><span>脚本已禁用</span></div>
+      </footer>
+    </section>
+  </main>
+
+  <dialog class="settings-dialog" id="settingsDialog">
+    <form class="settings-card" id="settingsForm">
+      <header class="settings-header">
+        <div><span class="eyebrow">AI PROVIDER</span><h2>连接你的模型服务</h2><p>可连接 DeepSeek、火山方舟，或运行在本机的 Ollama、LM Studio 与 llama.cpp。Token 只保存在当前浏览器会话。</p></div>
+        <button class="dialog-close" id="settingsCloseButton" type="button" aria-label="关闭设置">×</button>
+      </header>
+      <div class="settings-body">
+        <label class="field-control">
+          <span>服务商</span>
+          <select id="settingsProvider">
+            <optgroup label="云端服务">
+              <option value="deepseek">DeepSeek</option>
+              <option value="volcano">火山方舟</option>
+            </optgroup>
+            <optgroup label="本地模型">
+              <option value="ollama">Ollama</option>
+              <option value="lmstudio">LM Studio</option>
+              <option value="llamacpp">llama.cpp</option>
+              <option value="local">其他 OpenAI 兼容服务</option>
+            </optgroup>
+          </select>
+        </label>
+        <label class="field-control">
+          <span id="settingsEndpointLabel">API 地址</span>
+          <input id="settingsEndpoint" type="url" readonly>
+          <small id="settingsEndpointHint"></small>
+        </label>
+        <label class="field-control">
+          <span>模型 / 推理接入点</span>
+          <div class="model-input-row"><input id="settingsModel" type="text" autocomplete="off"><button id="discoverModelsButton" type="button">读取模型</button></div>
+          <div class="model-options" id="localModelOptions" role="listbox" aria-label="可用本地模型" hidden></div>
+          <small id="modelHint"></small>
+        </label>
+        <label class="field-control">
+          <span id="settingsApiKeyLabel">API Key</span>
+          <div class="secret-input"><input id="settingsApiKey" type="password" autocomplete="off" placeholder="仅保存在 storage.session"><button id="toggleKeyButton" type="button">显示</button></div>
+        </label>
+        <label class="vision-option" id="visionOption">
+          <input id="sendImagesToggle" type="checkbox">
+          <span><strong>允许发送文章图片用于视觉理解</strong><small id="visionOptionHint">仅支持视觉模型；最多 4 张、总数据不超过约 6 MB。</small></span>
+        </label>
+        <aside class="security-note"><strong>隐私说明</strong><span id="settingsPrivacyText">笔记和已勾选的图片会直接发往你选择的服务商。扩展不内置开发者密钥、不采集遥测，也不执行模型返回的代码。</span></aside>
+      </div>
+      <footer class="settings-footer">
+        <span id="settingsPermissionState">首次连接时 Chrome 会询问该 API 域名的访问权限。</span>
+        <div><button class="cancel-button" id="settingsCancelButton" type="button">取消</button><button class="save-button" id="settingsSaveButton" type="button">保存设置</button></div>
+      </footer>
+    </form>
+    <div class="toast settings-toast" id="settingsToast" role="status" aria-live="polite"></div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>
