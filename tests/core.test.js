@@ -704,6 +704,38 @@ test("long hero titles switch to a compact single-column layout", () => {
   assert.match(html, /\.hero\.hero-title-compact \.hero-visual \{ display: none; \}/);
 });
 
+test("all themes reuse compact conversation titles and keyword navigation", () => {
+  const conversation = {
+    title: "定时育儿提醒怎样在宝宝发育期间使用 Google Gemini 继续完成长期训练计划",
+    subtitle: "You said",
+    heroBullets: ["核心里程碑：宝宝现在应该能够抬起头部并转动", "训练内容：每天安排短时练习并记录变化"],
+    media: [],
+    sections: [
+      { id: "question-1", title: "问题 1", content: "我想制定宝宝的日常训练计划，应该如何安排？", items: [] },
+      { id: "answer-1", title: "回答 1", content: "### 训练频率\n每天安排短时练习，并根据宝宝状态调整。", items: [] }
+    ]
+  };
+
+  for (const theme of ["aurora", "editorial-news", "notion-pre-ai", "active-theory"]) {
+    const html = renderArticle(conversation, { theme });
+    assert.match(html, /<h1>Gemini<\/h1>/, `${theme} should not put the full question in the hero`);
+    assert.match(html, /class="conversation-nav-item"[^>]*href="#question-1"/, `${theme} should expose keyword navigation`);
+    assert.match(html, /class="conversation-nav-keyword">制定宝宝的日常训练计划/, `${theme} should use the question keyword`);
+    assert.match(html, /<h2>问题 1<\/h2>/, `${theme} should preserve the original section heading`);
+  }
+});
+
+test("cinematic conversation hero has an additional long-title safety layout", () => {
+  const html = renderArticle({
+    title: "这是一个没有服务商名称但仍然非常长的完整对话标题，需要保证沉浸剧场不会再次出现铺满整个屏幕的文字",
+    heroBullets: [],
+    media: [],
+    sections: [{ id: "body", title: "正文", content: "完整回答内容", items: [] }]
+  }, { theme: "active-theory" });
+  assert.match(html, /class="cinema-hero cinema-title-long/);
+  assert.match(html, /\.cinema-hero\.cinema-title-long h1/);
+});
+
 test("the retained design-recipe themes are integrated into every theme selector", () => {
   const expected = ["editorial-news", "notion-pre-ai", "active-theory"];
   assert.deepEqual(Object.keys(THEMES), ["aurora", ...expected]);

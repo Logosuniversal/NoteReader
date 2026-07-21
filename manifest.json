@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "NoteReader · AI HTML Preview",
-  "version": "0.7.5",
+  "version": "0.7.6",
   "description": "一键把 AI 回答或当前网页正文渲染成可切换版式的精美 HTML。",
   "minimum_chrome_version": "116",
   "permissions": [

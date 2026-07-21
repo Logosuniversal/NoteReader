@@ -109,6 +109,9 @@ function themeVariantCss(themeName) {
       .toc { position: static; margin: 0; padding: 10px 0; border: 0; border-bottom: 2px solid var(--ink); border-radius: 0; background: transparent; box-shadow: none; backdrop-filter: none; }
       .toc-brand { padding-left: 0; font-family: var(--sans); letter-spacing: .08em; text-transform: uppercase; }
       .toc a { border-radius: 0; font-family: var(--sans); }
+      .toc .conversation-nav-item { display: inline-flex; align-items: baseline; gap: 6px; max-width: 210px; }
+      .conversation-nav-role { color: var(--accent-strong); font-size: .64rem; font-weight: 800; white-space: nowrap; }
+      .conversation-nav-keyword { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .toc a:hover, .toc a:focus-visible { background: transparent; color: var(--accent-strong); text-decoration: underline; outline: none; }
       main { gap: 0; }
       .article-section { padding: 48px 0; border: 0; border-bottom: 1px solid var(--ink); border-radius: 0; box-shadow: none; }
@@ -215,6 +218,8 @@ function themeVariantCss(themeName) {
       .cinema-hero .kicker { justify-content: center; margin-bottom: 30px; color: var(--accent); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
       .cinema-hero .kicker::before { width: 18px; background: var(--accent); }
       .cinema-hero h1 { max-width: none; margin: 0 auto; color: #fffdf5; font-family: var(--serif); font-size: clamp(4.6rem, 12vw, 12.5rem); font-stretch: condensed; font-weight: 900; line-height: .76; letter-spacing: -.072em; text-align: center; text-transform: uppercase; text-wrap: balance; }
+      .cinema-hero.cinema-title-long h1 { font-size: clamp(3rem, 7vw, 7.5rem); line-height: .86; letter-spacing: -.055em; overflow-wrap: anywhere; }
+      .cinema-hero.cinema-title-very-long h1 { font-size: clamp(2.35rem, 5vw, 5.2rem); line-height: .94; }
       .cinema-hero .hero-subtitle { max-width: 760px; margin: 38px auto 0; color: rgba(255,253,245,.75); font: 500 clamp(.92rem, 1.5vw, 1.12rem)/1.65 var(--sans); }
       .cinema-points { width: min(880px, 100%); margin: 38px auto 0; }
       .cinema-points .hero-points { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-block: 1px solid rgba(255,255,255,.25); }
@@ -222,6 +227,9 @@ function themeVariantCss(themeName) {
       .cinema-points .hero-points li:last-child { border-right: 0; }
       .cinema-points .hero-points li::before { display: block; margin-bottom: 6px; color: var(--accent); }
       .toc { top: 10px; margin-block: 10px; border-color: rgba(255,255,255,.16); border-radius: 0; background: rgba(7,28,32,.74); box-shadow: none; }
+      .toc .conversation-nav-item { display: inline-flex; align-items: baseline; gap: 6px; max-width: 220px; }
+      .conversation-nav-role { color: var(--accent); font: 700 .62rem/1 ui-monospace, SFMono-Regular, Consolas, monospace; white-space: nowrap; }
+      .conversation-nav-keyword { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .toc a:hover, .toc a:focus-visible { background: var(--soft); color: var(--accent); outline: none; }
       main { gap: 10px; }
       .article-section { min-height: 52vh; display: grid; align-content: center; padding-block: clamp(64px, 9vw, 128px); border-color: rgba(255,255,255,.16); border-radius: 0; background: linear-gradient(135deg, rgba(16,42,45,.96), rgba(7,28,32,.98)); box-shadow: none; }
@@ -423,6 +431,9 @@ const BASE_CSS = `
     font-size: .82rem;
     text-decoration: none;
   }
+  .toc .conversation-nav-item { display: inline-flex; align-items: baseline; gap: 6px; max-width: min(260px, 54vw); }
+  .conversation-nav-role { color: var(--accent-strong); font-size: .67rem; font-weight: 750; white-space: nowrap; }
+  .conversation-nav-keyword { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .toc a:hover { background: var(--soft); color: var(--ink); }
   main { display: grid; gap: 14px; }
   .article-section {
@@ -751,6 +762,42 @@ function knowledgeNavigationLink(section) {
   return `<a class="kb-nav-item" href="${href}" title="${escapeHtml(accessibleLabel)}" aria-label="${escapeHtml(accessibleLabel)}"><span class="kb-nav-index">${escapeHtml(`${role} ${number}`)}</span><span class="kb-nav-keyword">${escapeHtml(keyword)}</span></a>`;
 }
 
+function conversationNavigationMeta(section) {
+  const title = String(section?.title || "").trim();
+  const conversation = /^(\u95ee\u9898|\u56de\u7b54)\s*(\d+)$/u.exec(title);
+  if (!conversation) return null;
+  const [, role, number] = conversation;
+  const content = String(section?.content || "");
+  const headings = [...content.matchAll(/^#{1,6}\s+(.+)$/gm)].map((match) => match[1]);
+  const itemTitles = (section?.items || []).map((item) => item?.title || item?.body || "");
+  const firstParagraph = content.split(/\n\s*\n/)[0] || content;
+  const candidates = role === "\u56de\u7b54" ? [...headings, ...itemTitles, firstParagraph] : [firstParagraph, ...headings, ...itemTitles];
+  const keyword = candidates.map((candidate) => compactNavigationKeyword(candidate, role)).find((candidate) => candidate.length >= 2) || title;
+  return { title, role, number, keyword };
+}
+
+function articleNavigationLink(section) {
+  const href = `#${escapeHtml(section?.id || "")}`;
+  const meta = conversationNavigationMeta(section);
+  if (!meta) return `<a href="${href}">${escapeHtml(section?.title || "")}</a>`;
+  const accessibleLabel = `${meta.title}\uff1a${meta.keyword}`;
+  return `<a class="conversation-nav-item" href="${href}" title="${escapeHtml(accessibleLabel)}" aria-label="${escapeHtml(accessibleLabel)}"><span class="conversation-nav-role">${escapeHtml(`${meta.role} ${meta.number}`)}</span><span class="conversation-nav-keyword">${escapeHtml(meta.keyword)}</span></a>`;
+}
+
+function conversationHeroTitle(document, sections) {
+  const original = String(document?.title || "").replace(/\s+/g, " ").trim();
+  const isConversation = sections.some((section) => conversationNavigationMeta(section));
+  if (!isConversation || [...original].length <= 32) return original || "Untitled";
+  const providerMatch = [original, document?.kicker, document?.subtitle].filter(Boolean).join(" ").match(/\b(ChatGPT|Gemini|Claude|Qwen|DeepSeek)\b/i);
+  if (providerMatch) {
+    const provider = providerMatch[1].toLowerCase();
+    return ({ chatgpt: "ChatGPT", gemini: "Gemini", claude: "Claude", qwen: "Qwen", deepseek: "DeepSeek" })[provider];
+  }
+  const firstQuestion = sections.find((section) => /^\u95ee\u9898\s*\d+$/u.test(String(section?.title || "").trim()));
+  const compact = firstQuestion ? conversationNavigationMeta(firstQuestion)?.keyword : "";
+  return compact || [...original].slice(0, 28).join("");
+}
+
 export function renderArticle(document, options = {}) {
   const themeName = THEMES[options.theme] ? options.theme : DEFAULT_THEME;
   const allowRemoteMedia = Boolean(options.allowRemoteMedia);
@@ -758,12 +805,14 @@ export function renderArticle(document, options = {}) {
   const sections = Array.isArray(document?.sections) ? document.sections : [];
   const mediaMap = new Map((document?.media || []).map((item) => [item.id, item]));
   const heroMedia = document?.heroMediaRef ? mediaMap.get(document.heroMediaRef) : null;
-  const heroPoints = (document?.heroBullets || []).filter(Boolean);
+  const isConversation = sections.some((section) => conversationNavigationMeta(section));
+  const displayTitle = conversationHeroTitle(document, sections);
+  const heroPoints = (document?.heroBullets || []).filter(Boolean).map((point) => isConversation ? compactNavigationKeyword(point, "\u56de\u7b54") : point).slice(0, 3);
   const previewCsp = `default-src 'none'; script-src 'none'; connect-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; style-src 'unsafe-inline'; img-src data: blob:${allowRemoteMedia ? " https:" : ""}; media-src data: blob:${allowRemoteMedia ? " https:" : ""}; font-src data:;`;
-  const navigation = sections.map((section) => `<a href="#${escapeHtml(section.id)}">${escapeHtml(section.title)}</a>`).join("");
+  const navigation = sections.map(articleNavigationLink).join("");
   const knowledgeNavigation = sections.map(knowledgeNavigationLink).join("");
   const hasHeroVisual = Boolean(heroMedia || heroPoints.length);
-  const titleLength = [...String(document?.title || "")].length;
+  const titleLength = [...displayTitle].length;
   const heroClasses = [
     "hero",
     hasHeroVisual ? "" : "hero-single",
@@ -786,7 +835,7 @@ export function renderArticle(document, options = {}) {
         <span>${sections.length} SECTIONS</span>
       </div>
       <div class="editorial-quotation">
-        <h1>${escapeHtml(document?.title || "未命名页面")}</h1>
+        <h1>${escapeHtml(displayTitle)}</h1>
         ${document?.subtitle ? `<p class="editorial-deck">${escapeHtml(document.subtitle)}</p>` : ""}
       </div>
       ${heroMedia || heroPoints.length ? `<div class="editorial-feature">
@@ -798,12 +847,12 @@ export function renderArticle(document, options = {}) {
       </div>` : ""}
     </header>` : "";
   const cinemaHero = isCinema ? `
-    <header class="cinema-hero">
+    <header class="cinema-hero${titleLength > 30 ? " cinema-title-long" : ""}${titleLength > 54 ? " cinema-title-very-long" : ""}">
       ${heroMedia ? renderMedia(heroMedia, renderOptions, "cinema-media") : ""}
       <div class="cinema-meta"><span>${escapeHtml(document?.kicker || "SCENE 01")}</span><span>${sections.length} SCENES</span></div>
       <div class="hero-copy">
         ${document?.kicker ? `<div class="kicker">${escapeHtml(document.kicker)}</div>` : ""}
-        <h1>${escapeHtml(document?.title || "未命名页面")}</h1>
+        <h1>${escapeHtml(displayTitle)}</h1>
         ${document?.subtitle ? `<p class="hero-subtitle">${escapeHtml(document.subtitle)}</p>` : ""}
         ${pointsList ? `<div class="cinema-points">${pointsList}</div>` : ""}
       </div>
@@ -816,7 +865,7 @@ export function renderArticle(document, options = {}) {
       <div class="notion-page-icon" aria-hidden="true">NW</div>
       <div class="hero-copy">
         ${document?.kicker ? `<div class="kicker">${escapeHtml(document.kicker)}</div>` : ""}
-        <h1>${escapeHtml(document?.title || "未命名页面")}</h1>
+        <h1>${escapeHtml(displayTitle)}</h1>
         ${document?.subtitle ? `<p class="hero-subtitle">${escapeHtml(document.subtitle)}</p>` : ""}
         <div class="notion-properties" aria-label="页面属性">
           <div class="notion-property-label">类型</div><div class="notion-property-value"><span>${escapeHtml(document?.kicker || "知识笔记")}</span></div>
@@ -830,7 +879,7 @@ export function renderArticle(document, options = {}) {
     <header class="${heroClasses}">
       <div class="hero-copy">
         ${document?.kicker ? `<div class="kicker">${escapeHtml(document.kicker)}</div>` : ""}
-        <h1>${escapeHtml(document?.title || "未命名页面")}</h1>
+        <h1>${escapeHtml(displayTitle)}</h1>
         ${document?.subtitle ? `<p class="hero-subtitle">${escapeHtml(document.subtitle)}</p>` : ""}
       </div>
       ${heroVisual}
